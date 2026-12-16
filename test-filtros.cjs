@@ -1,0 +1,14 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const h=fs.readFileSync('index.html','utf8'),get=(a,b)=>h.slice(h.indexOf(a),h.indexOf(b,h.indexOf(a)+a.length));
+const mk=(value='')=>({value,options:[],replaceChildren(v){this.options=[v];this.value=v.value},add(v){this.options.push(v)}});
+const ui={questionFilter:mk('Noções de Direito Penal'),questionSubtopic:mk(),cpTopicHint:{},cpBankFilter:mk()};
+const edital={syllabus:{subjects:[{name:'Noções de Direito Penal',topics:[{text:'Crimes contra o patrimônio',number:'3.7.2'},{text:'Registro antigo a conferir',needsReview:true},{text:'Outro assunto',number:'3.7.3'}]}]}};
+const ctx={Option:class{constructor(text,value){this.text=text;this.value=value}},$:id=>ui[id],selectedEd:()=>edital,esc:String,state:{questions:[{id:'1',topic:'Noções de Direito Penal',subtopic:'3.7.2 Crimes contra o patrimônio',bank:'FGV'},{id:'2',topic:'Outra disciplina',bank:'AOCP'}]}};
+vm.runInNewContext(get('function normalize(', '\n')+get('function cpTopicMatches(', 'const cpOldAppRender=render;'),ctx);
+ctx.cpTopics();assert.equal(ui.questionSubtopic.options.length,3);assert.match(ui.questionSubtopic.options[1].text,/^3\.7\.2/);
+ui.questionSubtopic.value='Crimes contra o patrimônio';ctx.cpTopics();assert.equal(ui.questionSubtopic.value,'Crimes contra o patrimônio');
+assert.equal(ctx.cpTopicMatches(ctx.state.questions[0],ui.questionSubtopic.value),true);
+assert.equal(ctx.cpTopicMatches(ctx.state.questions[0],'Outro assunto'),false);
+ctx.cpBanks();assert.match(ui.cpBankFilter.innerHTML,/FGV/);assert.doesNotMatch(ui.cpBankFilter.innerHTML,/AOCP/);
+ui.questionFilter.value='Outra disciplina';ctx.cpTopics();assert.equal(ui.questionSubtopic.value,'');assert.equal(ui.questionSubtopic.options.length,1);
+console.log('Filtros: tópicos vinculados ao edital ativo, numeração, exclusão de itens a conferir e bancas por recorte.');
