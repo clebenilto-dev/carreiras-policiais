@@ -1,0 +1,2 @@
+# Mentora sem placa de vídeo
+Bundle para navegador de @huggingface/transformers 3.8.1 e suas dependências ONNX. Entrada: `export {pipeline,env} from '@huggingface/transformers';`. Build: esbuild 0.25.10, `--bundle --platform=browser --format=esm --minify --legal-comments=inline`. Veja as licenças neste diretório. O modelo e os arquivos WASM são baixados de suas origens públicas e fixados por revisão/versão; nenhum texto da conversa é enviado a essas origens. O botão de ativação inicia o download.

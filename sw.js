@@ -1,5 +1,5 @@
-const CACHE='carreiras-policiais-v3-6-9-provas';
-const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.svg','./mentora-local.worker.js'];
+const CACHE='carreiras-policiais-v3-7-0-mentora';
+const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.svg','./mentora-local.worker.js','./runtime/mentor-engine.mjs'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(p=>new Request(new URL(p,self.registration.scope),{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('carreiras-policiais-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||!r.url.startsWith(self.registration.scope))return;if(r.mode==='navigate'){e.respondWith((async()=>{try{const response=await fetch(r,{cache:'no-store'});if(response.ok){try{const c=await caches.open(CACHE);await c.put(new URL('./index.html',self.registration.scope).href,response.clone())}catch{}}return response}catch{return(await caches.match(new URL('./index.html',self.registration.scope).href))||Response.error()}})());return;}e.respondWith(caches.match(r).then(c=>c||fetch(r)));});
