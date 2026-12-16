@@ -3,7 +3,7 @@ const h=fs.readFileSync('index.html','utf8'),get=(a,b)=>h.slice(h.indexOf(a),h.i
 const mk=(value='')=>({value,options:[],replaceChildren(v){this.options=[v];this.value=v.value},add(v){this.options.push(v)}});
 const ui={questionFilter:mk('Noções de Direito Penal'),questionSubtopic:mk(),cpTopicHint:{},cpBankFilter:mk()};
 const edital={syllabus:{subjects:[{name:'Noções de Direito Penal',topics:[{text:'Crimes contra o patrimônio',number:'3.7.2'},{text:'Registro antigo a conferir',needsReview:true},{text:'Outro assunto',number:'3.7.3'}]}]}};
-const ctx={Option:class{constructor(text,value){this.text=text;this.value=value}},$:id=>ui[id],selectedEd:()=>edital,esc:String,state:{questions:[{id:'1',topic:'Noções de Direito Penal',subtopic:'3.7.2 Crimes contra o patrimônio',bank:'FGV'},{id:'2',topic:'Outra disciplina',bank:'AOCP'}]}};
+const ctx={Option:class{constructor(text,value){this.text=text;this.value=value}},$:id=>ui[id],selectedEd:()=>edital,studyQuestionFilters:()=>({subjects:[ui.questionFilter.value],sub:ui.questionSubtopic.value,includeDemo:false}),esc:String,state:{questions:[{id:'1',topic:'Noções de Direito Penal',subtopic:'3.7.2 Crimes contra o patrimônio',bank:'FGV'},{id:'2',topic:'Outra disciplina',bank:'AOCP'}]}};
 vm.runInNewContext(get('function normalize(', '\n')+get('function cpTopicMatches(', 'const cpOldAppRender=render;'),ctx);
 ctx.cpTopics();assert.equal(ui.questionSubtopic.options.length,3);assert.match(ui.questionSubtopic.options[1].text,/^3\.7\.2/);
 ui.questionSubtopic.value='Crimes contra o patrimônio';ctx.cpTopics();assert.equal(ui.questionSubtopic.value,'Crimes contra o patrimônio');

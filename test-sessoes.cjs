@@ -1,0 +1,15 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const h=fs.readFileSync('index.html','utf8'),get=(a,b)=>h.slice(h.indexOf(a),h.indexOf(b,h.indexOf(a)+a.length));
+const c={};vm.runInNewContext(get('function normalize(', '\n')+get('function cpTopicMatches(', 'function cpOptions(')+get('function studyQuestionPool(', 'function questionFormatChanged(')+get('function studyNowPlan(', 'function showStudyNow('),c);
+const qs=[{id:'demo1',topic:'Direito Penal'},{id:'1',topic:'Direito Penal',bank:'FGV'},{id:'2',topic:'Direito Penal',bank:'FGV'},{id:'3',topic:'Português',bank:'Vunesp'}],attempts=[{question:'1',correct:false,topic:'Direito Penal'}];
+const query=(patch={})=>c.studyQuestionPool(qs,attempts,{subjects:['Direito Penal'],...patch}).map(q=>q.id).join(',');
+assert.equal(query(),'2,1');assert.equal(query({mode:'new'}),'2');assert.equal(query({mode:'wrong'}),'1');assert.equal(query({bank:'Vunesp'}),'');
+const doc={subjects:[{name:'Direito Penal',weight:2,topics:[{text:'Princípios',number:'3.1',page:45}]}]};
+const review=[{topic:'Direito Penal',text:'Concurso de pessoas',due:'2026-12-16'},{topic:'Português',text:'Amanhã',due:'2026-12-17'}];
+const p=c.studyNowPlan(30,'2026-12-16',doc,review,attempts,qs);
+assert.equal(p.tasks.map(t=>t.kind).join(','),'Revisão,Teoria,Questões');
+assert.equal(p.tasks.reduce((s,t)=>s+t.minutes,0),30);
+const short=c.studyNowPlan(5,'2026-12-16',doc,review,attempts,qs);
+assert.equal(short.tasks[0].minutes,5);assert.equal(short.tasks[0].kind,'Revisão');
+assert.equal(c.studyNowPlan(15,'2026-12-16',null,[],[],[qs[0]]).tasks.length,0);
+console.log('Sessões e treino: revisão vencida, orçamento, inéditas, erro, banca e exclusão de demonstrações.');
