@@ -1,0 +1,28 @@
+const {readFileSync}=require('node:fs');
+const vm=require('node:vm');
+const assert=require('node:assert/strict');
+const {webcrypto}=require('node:crypto');
+const html=readFileSync('index.html','utf8');
+const cut=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)+a.length));
+const ctx={crypto:webcrypto};
+vm.runInNewContext(cut('function studyStable(', 'async function importData(')+cut('async function studyPdfMerge(', 'function studyWriteLibrary('),ctx);
+const blank={topics:['Português'],plans:[],sessions:[],questions:[],attempts:[],reviews:[],donePlans:{},timer:{topic:'Português'}};
+const incoming={...blank,topics:['Direito Penal'],sessions:[{id:'m1',minutes:30}],activeEdital:'edital-moto',donePlans:{x:true}};
+const local={...blank,sessions:[{id:'n1',minutes:45}],donePlans:{x:false}};
+const merged=ctx.studyMerge(local,incoming);
+assert.equal(merged.sessions.length,2);
+assert.equal(ctx.studyMerge(merged,incoming).sessions.length,2);
+assert.equal(merged.activeEdital,'edital-moto');
+assert.equal(merged.timer,local.timer);
+assert.equal(merged.donePlans.x,true);
+assert.equal(local.sessions.length,1);
+assert.throws(()=>ctx.studyMerge(local,{...incoming,sessions:[{id:'n1',minutes:10}]}),/Nenhum dado foi alterado/);
+const pdf={id:'edital-moto',title:'Edital',topic:'Edital completo',blob:new Blob(['bytes do PDF']),lessons:[]};
+(async()=>{
+  assert.equal((await ctx.studyPdfMerge([],[pdf]))[0].id,pdf.id);
+  assert.equal((await ctx.studyPdfMerge([pdf],[{...pdf}])).length,0);
+  assert.equal((await ctx.studyPdfMerge([pdf],[{...pdf,id:'outro-id'}])).length,0);
+  await assert.rejects(ctx.studyPdfMerge([pdf],[{...pdf,lessons:[{title:'Aula',url:'https://youtu.be/a',done:true}]}]),/anotações diferentes/);
+  await assert.rejects(ctx.studyPdfMerge([pdf],[{...pdf,blob:new Blob(['outro'])}]),/mesmo código/);
+  console.log('Transferência: mescla, repetição, referências e bloqueio de conflitos validados.');
+})().catch(e=>{console.error(e);process.exitCode=1});
