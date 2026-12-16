@@ -1,4 +1,4 @@
-const CACHE='carreiras-policiais-v3-6-8-questoes';
+const CACHE='carreiras-policiais-v3-6-9-provas';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.svg','./mentora-local.worker.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(p=>new Request(new URL(p,self.registration.scope),{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('carreiras-policiais-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
