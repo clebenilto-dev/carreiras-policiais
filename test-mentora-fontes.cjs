@@ -1,0 +1,14 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const h=fs.readFileSync('index.html','utf8'),cut=(a,b)=>h.slice(h.indexOf(a),h.indexOf(b,h.indexOf(a)+a.length));
+const c={URL,state:{goal:'Polícia Civil MG'},uid:()=> 'id-1'};
+vm.runInNewContext(cut('function studyQuestionSource(', 'async function cpImportQuestions(')+cut('function mentorContext(', "$('mentorLocalForm').onsubmit"),c);
+const meta={year:2025,question:12,proofURL:'https://conhecimento.fgv.br/prova.pdf',keyURL:'https://conhecimento.fgv.br/gabarito.pdf',exam:'PCMG',booklet:'Tipo 1'};
+assert.equal(c.studyQuestionSource(meta).question,12);
+assert.equal(c.studyQuestionSource({...meta,keyURL:'https://conhecimento.fgv.br.evil.invalid/x'}),null);
+assert.equal(c.studyQuestionSource({...meta,proofURL:'javascript:alert(1)'}),null);
+const q={topic:'Penal',text:'Teste',options:['A','B'],correct:1,source:meta};
+assert.equal(c.cpQuestionImport([q],false).invalid,1);
+assert.equal(c.cpQuestionImport([q],true).good[0].source.exam,'PCMG');
+const progress=c.mentorContext({today:15,total:10,correct:3,done:4,topics:20,due:[{text:'Privado'}]},'Polícia Penal MT');
+assert.match(progress,/15/);assert.doesNotMatch(progress,/Privado/);
+console.log('Fonte: protocolo, domínio e autorização. Mentora: contexto estatístico sem texto privado.');
